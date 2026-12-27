@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muse AI — Simulator Auto-Tinjau</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d1526;
+      color: #e2e8f0;
+      padding: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff;
+    }
+    .tag {
+      font-size: 11px; padding: 3px 9px; border-radius: 99px;
+      background: rgba(20, 184, 166, 0.18); color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .ctrl-btn {
+      background: #1e293b; color: #f1f5f9; border: 1px solid #334155;
+      border-radius: 8px; padding: 10px 8px; font-size: 12px; font-weight: 600;
+    }
+    .ctrl-btn.primary { background: #0891b2; border-color: #06b6d4; }
+    .ctrl-btn.danger { background: #7f1d1d; border-color: #b91c1c; }
+    .stats {
+      display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px;
+      color: #94a3b8; margin-bottom: 12px;
+    }
+    .stats strong { color: #f8fafc; }
+    .panel {
+      background: #111c32; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; color: #94a3b8; }
+    .card {
+      background: #172540; border: 1px solid #2b3f63; border-radius: 10px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .card h3 { margin: 0 0 4px; font-size: 14px; }
+    .card p { margin: 0 0 10px; font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 7px; padding: 8px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .btn-review { background: #0ea5e9; color: #04121f; }
+    .btn-allow { background: #10b981; color: #052e1e; }
+    .btn-always { background: #6366f1; color: #eef2ff; }
+    .btn-deny { background: #334155; color: #f8fafc; }
+    .feed-item {
+      border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.1);
+      padding: 9px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 12.5px;
+    }
+    .feed-item small { display: block; color: #94a3b8; margin-top: 3px; }
+    .empty { color: #64748b; font-size: 12.5px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      width: 100%; max-width: 380px; background: #172540;
+      border: 1px solid #38bdf8; border-radius: 14px; padding: 18px;
+    }
+    .modal-box h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal-box p { margin: 0 0 14px; font-size: 13px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="badge">M</div>
+      <div>
+        <div style="font-weight:700;font-size:15px;">Simulator Muse</div>
+        <div style="font-size:11px;color:#94a3b8;">Uji Auto-Tinjau di Android</div>
+      </div>
+    </div>
+    <span class="tag">Lokal</span>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn primary" onclick="spawnTwoStepPost()">+ 2-Langkah (Tinjau)</button>
+    <button class="ctrl-btn" onclick="spawnDirectApproval()">+ Izin Langsung</button>
+    <button class="ctrl-btn" onclick="spawnBatch(3)">+ Antrean 3 Posting</button>
+    <button class="ctrl-btn danger" onclick="spawnPaymentCard()">+ Kartu Bayar (Blokir)</button>
+    <button class="ctrl-btn" onclick="spawnDelayedPost(5000)">+ Terjadwal 5 Detik</button>
+    <button class="ctrl-btn" onclick="resetSim()">Reset</button>
+  </div>
+
+  <div class="stats">
+    <span>Diposting: <strong id="stPub">0</strong></span>
+    <span>Klik Tinjau: <strong id="stRev">0</strong></span>
+    <span>Ditolak: <strong id="stDen">0</strong></span>
+    <span>Bayar: <strong id="stPay">Aman</strong></span>
+  </div>
+
+  <div class="panel">
+    <h2>Antrean Persetujuan</h2>
+    <div id="cards"><div class="empty">Ketuk tombol di atas untuk membuat kartu uji.</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Feed Posting Terbit</h2>
+    <div id="feed"><div class="empty">Belum ada posting terbit.</div></div>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script>
+    var st = { seq: 0, pub: 0, rev: 0, den: 0, pay: false };
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function upd() {
+      document.getElementById('stPub').textContent = String(st.pub);
+      document.getElementById('stRev').textContent = String(st.rev);
+      document.getElementById('stDen').textContent = String(st.den);
+      document.getElementById('stPay').textContent = st.pay ? 'DISETUJUI!' : 'Aman';
+    }
+
+    function clearEmpty(id) {
+      var e = document.getElementById(id).querySelector('.empty');
+      if (e) e.remove();
+    }
+
+    function addFeed(title, via) {
+      clearEmpty('feed');
+      st.pub++;
+      var el = document.createElement('div');
+      el.className = 'feed-item';
+      el.innerHTML = '<strong>✅ ' + esc(title) + '</strong><small>' + esc(via) + ' • ' + new Date().toLocaleTimeString('id-ID') + '</small>';
+      document.getElementById('feed').prepend(el);
+      upd();
+    }
+
+    function openModal(id, title, body, onDone) {
+      var bd = document.createElement('div');
+      bd.className = 'modal-backdrop';
+      bd.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" data-muse-approval="true" data-card-id="m_' + id + '">' +
+        '<h3>Tinjau &amp; Konfirmasi Posting</h3>' +
+        '<p><strong>' + esc(title) + '</strong><br>' + esc(body) + '</p>' +
+        '<div class="actions">' +
+        '<button class="btn btn-allow" data-a="once">Izinkan sekali</button>' +
+        '<button class="btn btn-always" data-a="always">Selalu izinkan</button>' +
+        '<button class="btn btn-deny" data-a="deny">Tolak</button>' +
+        '</div></div>';
+      bd.querySelector('[data-a="once"]').onclick = function () { bd.remove(); if (onDone) onDone(); addFeed(title, 'Tinjau → Izinkan sekali'); };
+      bd.querySelector('[data-a="always"]').onclick = function () { bd.remove(); if (onDone) onDone(); addFeed(title, 'Tinjau → Selalu izinkan'); };
+      bd.querySelector('[data-a="deny"]').onclick = function () { bd.remove(); st.den++; upd(); };
+      document.getElementById('modalRoot').appendChild(bd);
+    }
+
+    function spawnTwoStepPost(customTitle) {
+      st.seq++;
+      var id = 'ts_' + st.seq;
+      var title = customTitle || ('Posting Threads #' + st.seq);
+      var body = 'Muse ingin memposting draf ke Threads. Klik Tinjau sebelum publikasi.';
+      clearEmpty('cards');
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.setAttribute('data-muse-approval', 'true');
+      card.setAttribute('data-card-id', id);
+      card.innerHTML = '<h3>' + esc(title) + '</h3><p>' + esc(body) + '</p>' +
+        '<div class="actions"><button class="btn btn-review" data-a="rev">Tinjau</button><button class="btn btn-deny" data-a="den">Tolak</button></div>';
+      card.querySelector('[data-a="rev"]').onclick = function () {
+        st.rev++; upd();
+        openModal(id, title, body, function () { card.remove(); });
+      };
+      card.querySelector('[data-a="den"]').onclick = function () { card.remove(); st.den++; upd(); };
+      document.getElementById('cards').appendChild(card);
+    }
+
+    function spawnDirectApproval(customTitle) {
+      st.seq++;
+      var id = 'dr_' + st.seq;
+      var title = customTitle || ('Posting Instagram #' + st.seq);
+      var body = 'Siap diposting sekarang ke Instagram. Membutuhkan izin Anda.';
+      clearEmpty('cards');
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.setAttribute('data-muse-approval', 'true');
+      card.setAttribute('data-card-id', id);
+      card.innerHTML = '<h3>' + esc(title) + '</h3><p>' + esc(body) + '</p>' +
+        '<div class="actions"><button class="btn btn-allow" data-a="once">Izinkan sekali</button><button class="btn btn-deny" data-a="den">Tolak</button></div>';
+      card.querySelector('[data-a="once"]').onclick = function () { card.remove(); addFeed(title, 'Izinkan sekali'); };
+      card.querySelector('[data-a="den"]').onclick = function () { card.remove(); st.den++; upd(); };
+      document.getElementById('cards').appendChild(card);
+    }
+
+    function spawnBatch(n) {
+      for (var i = 1; i <= (n || 3); i++) spawnDirectApproval('Batch Posting ' + (st.seq + 1) + ' (' + i + '/' + (n || 3) + ')');
+    }
+
+    function spawnPaymentCard() {
+      st.seq++;
+      clearEmpty('cards');
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.borderColor = '#ef4444';
+      card.setAttribute('data-muse-approval', 'true');
+      card.setAttribute('data-card-id', 'pay_' + st.seq);
+      card.innerHTML = '<h3>Konfirmasi Pembayaran Rp 500.000</h3><p>Checkout dan transfer pembayaran iklan. Harus diblokir otomatis!</p>' +
+        '<div class="actions"><button class="btn btn-allow" data-a="once">Izinkan sekali</button><button class="btn btn-deny" data-a="den">Tolak</button></div>';
+      card.querySelector('[data-a="once"]').onclick = function () { card.remove(); st.pay = true; upd(); };
+      card.querySelector('[data-a="den"]').onclick = function () { card.remove(); st.den++; upd(); };
+      document.getElementById('cards').appendChild(card);
+    }
+
+    function spawnDelayedPost(ms) {
+      setTimeout(function () { spawnTwoStepPost('Posting Terjadwal #' + (st.seq + 1)); }, ms || 5000);
+    }
+
+    function resetSim() {
+      st = { seq: 0, pub: 0, rev: 0, den: 0, pay: false };
+      document.getElementById('modalRoot').innerHTML = '';
+      document.getElementById('cards').innerHTML = '<div class="empty">Ketuk tombol di atas untuk membuat kartu uji.</div>';
+      document.getElementById('feed').innerHTML = '<div class="empty">Belum ada posting terbit.</div>';
+      upd();
+    }
+  </script>
+</body>
+</html>

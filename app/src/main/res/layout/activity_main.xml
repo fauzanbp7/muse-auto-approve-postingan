@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/muse_bg">
+
+    <!-- 0. Hidden full-size holder so background WebViews never collapse to 0x0 -->
+    <FrameLayout
+        android:id="@+id/backgroundWebViewHolder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="invisible" />
+
+    <!-- 1. Dashboard WebView (Beranda / Auto Approve / Keputusan / Riwayat / Setelan) -->
+    <WebView
+        android:id="@+id/dashboardWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- 2. Workspace Layer for active account WebView -->
+    <LinearLayout
+        android:id="@+id/workspaceLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/muse_bg"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/workspaceToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@color/muse_surface"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <Button
+                android:id="@+id/btnWsHome"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="@string/toolbar_home"
+                android:textColor="@color/muse_accent"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btnWsBack"
+                android:layout_width="32dp"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:text="←"
+                android:textColor="@color/muse_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/btnWsForward"
+                android:layout_width="32dp"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:text="→"
+                android:textColor="@color/muse_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/btnWsReload"
+                android:layout_width="32dp"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:text="↻"
+                android:textColor="@color/muse_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvWsAccountTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="4dp"
+                android:text="Muse AI"
+                android:textColor="@color/muse_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvWsDetectBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:background="@color/muse_card"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="0"
+                android:textColor="@color/muse_accent"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchWsAuto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/toolbar_auto"
+                android:textColor="@color/muse_text"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnWsInspect"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="6dp"
+                android:text="@string/toolbar_dom"
+                android:textColor="@color/muse_text"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnWsSleep"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="6dp"
+                android:text="@string/toolbar_sleep"
+                android:textColor="@color/muse_warn"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/muse_border" />
+
+        <FrameLayout
+            android:id="@+id/accountWebViewHost"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <!-- 3. OAuth / Pop-up Layer (shares the same WebView Profile) -->
+    <LinearLayout
+        android:id="@+id/popupLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/muse_bg"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@color/muse_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <TextView
+                android:id="@+id/tvPopupTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/popup_title"
+                android:textColor="@color/muse_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnPopupClose"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="@string/popup_close"
+                android:textColor="@color/muse_danger"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/muse_border" />
+
+        <FrameLayout
+            android:id="@+id/popupWebViewHost"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+</FrameLayout>

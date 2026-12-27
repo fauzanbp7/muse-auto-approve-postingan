@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark-slate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Muse Auto Approve Postingan</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <div class="brand-name">Muse Auto Approve</div>
+          <div class="brand-sub" id="topbarSub">Postingan Otomatis Android</div>
+        </div>
+      </div>
+      <button id="topPauseBtn" class="pill-btn">
+        <span class="dot" id="topPauseDot"></span>
+        <span id="topPauseLabel">Aktif</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <!-- BERANDA -->
+      <section class="page active" id="page-home">
+        <div class="stats">
+          <div class="stat"><span class="stat-num" id="stAccounts">0</span><span class="stat-lbl">Akun</span></div>
+          <div class="stat"><span class="stat-num accent" id="stAuto">0</span><span class="stat-lbl">Auto ON</span></div>
+          <div class="stat"><span class="stat-num warn" id="stPending">0</span><span class="stat-lbl">Tunggu</span></div>
+          <div class="stat"><span class="stat-num ok" id="stPosted">0</span><span class="stat-lbl">Terbit</span></div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="btn primary" id="btnAddAcc">+ Tambah Akun</button>
+          <button class="btn secondary" id="btnSim">🧪 Simulator</button>
+          <button class="btn secondary" id="btnRefreshAll">↻ Refresh</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="seg">
+            <button class="seg-btn" data-mode="grid">Grid</button>
+            <button class="seg-btn" data-mode="list">List</button>
+            <button class="seg-btn" data-mode="compact">Kompak</button>
+          </div>
+          <input id="homeSearch" class="input-sm" type="search" placeholder="Cari akun..." />
+        </div>
+
+        <div id="homeGroups"></div>
+      </section>
+
+      <!-- AUTO APPROVE -->
+      <section class="page" id="page-auto">
+        <h2 class="page-title">Auto Approve &amp; Tinjau</h2>
+        <p class="page-desc">Klik otomatis <strong>Tinjau → Izinkan sekali → Posting</strong> untuk akun pilihan Anda.</p>
+
+        <div class="banner" id="pauseBanner">
+          <div>
+            <strong id="bannerTitle">Mesin Auto-Approve Berjalan</strong>
+            <div class="muted" id="bannerSub">Pemindaian aktif selama layanan latar depan menyala.</div>
+          </div>
+          <button class="btn primary sm" id="btnBannerPause">Jeda</button>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn secondary sm" id="btnBulkOn">⚡ Aktifkan Semua Muse</button>
+          <button class="btn danger sm" id="btnBulkOff">Matikan Semua</button>
+        </div>
+
+        <div class="card-block">
+          <h3>Saklar per Akun</h3>
+          <div id="autoAccList"></div>
+        </div>
+
+        <div class="card-block">
+          <h3>Aturan &amp; Label Tombol</h3>
+          <label class="field"><span>Tombol Prioritas</span>
+            <select id="cfgPreferred">
+              <option value="allow_once">Izinkan sekali (Aman)</option>
+              <option value="always_allow">Selalu izinkan</option>
+            </select>
+          </label>
+          <label class="field"><span>Filter Kartu</span>
+            <select id="cfgFilter">
+              <option value="all_except_deny">Semua kecuali kata terlarang</option>
+              <option value="only_allow_keywords">Hanya kata kunci diizinkan</option>
+            </select>
+          </label>
+          <div class="grid-2">
+            <label class="field"><span>Jeda klik (ms)</span><input id="cfgDelay" type="number" /></label>
+            <label class="field"><span>Interval scan (ms)</span><input id="cfgScan" type="number" /></label>
+          </div>
+          <label class="check-row"><input id="cfgAutoReview" type="checkbox" /> Aktifkan <strong>Auto-Tinjau</strong> (2 langkah)</label>
+          <label class="field"><span>Kata Terlarang (diblokir otomatis)</span><textarea id="cfgDeny" rows="2"></textarea></label>
+          <label class="field"><span>Kata Diizinkan</span><textarea id="cfgAllow" rows="2"></textarea></label>
+          <label class="field"><span>Label Tombol Tinjau</span><textarea id="cfgReviewLbl" rows="2"></textarea></label>
+          <label class="field"><span>Label Izinkan Sekali</span><textarea id="cfgOnceLbl" rows="2"></textarea></label>
+          <label class="field"><span>Label Selalu Izinkan</span><textarea id="cfgAlwaysLbl" rows="2"></textarea></label>
+          <label class="field"><span>Label Izinkan/Posting Umum</span><textarea id="cfgGenericLbl" rows="2"></textarea></label>
+          <button class="btn primary full" id="btnSaveCfg">Simpan Pengaturan</button>
+        </div>
+
+        <div class="card-block">
+          <h3>Inspeksi DOM Langsung</h3>
+          <p class="muted">Jika teks tombol Muse berubah, pindai akun lalu tambahkan label dalam 1 ketuk.</p>
+          <div class="row-actions">
+            <select id="inspectSelect" class="input-sm" style="flex:1;"></select>
+            <button class="btn secondary sm" id="btnInspect">Pindai</button>
+          </div>
+          <div id="inspectOut" class="inspect-box">Belum dipindai.</div>
+        </div>
+      </section>
+
+      <!-- KEPUTUSAN -->
+      <section class="page" id="page-decisions">
+        <h2 class="page-title">Keputusan</h2>
+        <p class="page-desc">Kartu yang diblokir keamanan atau membutuhkan tindakan manual Anda.</p>
+        <div id="decisionsList"></div>
+      </section>
+
+      <!-- RIWAYAT -->
+      <section class="page" id="page-history">
+        <div class="page-head-inline">
+          <h2 class="page-title">Riwayat</h2>
+          <button class="btn danger sm" id="btnClearHist">Hapus Semua</button>
+        </div>
+        <div class="row-actions">
+          <input id="histSearch" class="input-sm" style="flex:1;" type="search" placeholder="Cari judul / akun..." />
+          <select id="histFilter" class="input-sm">
+            <option value="all">Semua</option>
+            <option value="auto_approved">Auto</option>
+            <option value="manual_approved">Manual</option>
+            <option value="denied">Tolak</option>
+            <option value="expired">Kedaluwarsa</option>
+            <option value="failed">Gagal</option>
+          </select>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+      <!-- SETELAN -->
+      <section class="page" id="page-settings">
+        <h2 class="page-title">Setelan</h2>
+        <div class="card-block">
+          <h3>Tema Tampilan</h3>
+          <div class="theme-grid">
+            <button class="theme-btn" data-theme="dark-slate"><span class="sw ds"></span>Dark Slate</button>
+            <button class="theme-btn" data-theme="midnight-violet"><span class="sw mv"></span>Violet</button>
+            <button class="theme-btn" data-theme="kuning-sage"><span class="sw ks"></span>Kuning Sage</button>
+            <button class="theme-btn" data-theme="light-clean"><span class="sw lc"></span>Light</button>
+          </div>
+        </div>
+
+        <div class="card-block">
+          <h3>Latar Belakang Android</h3>
+          <label class="check-row"><input id="setBgService" type="checkbox" /> Jalankan Layanan Latar Depan (wajib agar Auto-Tinjau tetap hidup)</label>
+          <label class="check-row"><input id="setNotif" type="checkbox" /> Notifikasi kartu diblokir / manual</label>
+          <button class="btn secondary full" id="btnBatteryOpt">⚡ Bebaskan dari Optimasi Baterai</button>
+          <p class="muted" id="multiProfileInfo" style="margin-top:8px;">Mengecek dukungan Multi-Profile WebView...</p>
+        </div>
+
+        <div class="card-block">
+          <h3>Ekspor / Impor Setelan</h3>
+          <div class="row-actions">
+            <button class="btn secondary" style="flex:1;" id="btnExport">Ekspor JSON</button>
+            <button class="btn secondary" style="flex:1;" id="btnImport">Impor JSON</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="bnav-item active" data-page="home"><span>⌂</span><small>Beranda</small></button>
+      <button class="bnav-item" data-page="auto"><span>⚡</span><small>Auto</small></button>
+      <button class="bnav-item" data-page="decisions"><span>!</span><small>Keputusan</small><em class="badge" id="navPendingBadge">0</em></button>
+      <button class="bnav-item" data-page="history"><span>◷</span><small>Riwayat</small></button>
+      <button class="bnav-item" data-page="settings"><span>⚙</span><small>Setelan</small></button>
+    </nav>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT AKUN -->
+  <div class="modal-bg hidden" id="accModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="accModalTitle">Tambah Akun</strong>
+        <button class="icon-x" id="accModalClose">✕</button>
+      </div>
+      <form id="accForm">
+        <input type="hidden" id="fId" />
+        <label class="field"><span>Platform</span>
+          <select id="fPlatform">
+            <option value="muse">Muse AI (muse.ai)</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+            <option value="custom">Custom URL</option>
+            <option value="simulator">Simulator Muse (Demo)</option>
+          </select>
+        </label>
+        <label class="field"><span>Nama Akun</span><input id="fName" required placeholder="Misal: Muse Toko Utama" /></label>
+        <label class="field"><span>URL</span><input id="fUrl" required placeholder="https://muse.ai" /></label>
+        <div class="grid-2">
+          <label class="field"><span>Warna</span><input id="fColor" type="color" value="#06b6d4" /></label>
+          <label class="field"><span>Inisial</span><input id="fEmoji" maxlength="4" placeholder="M" /></label>
+        </div>
+        <label class="check-row"><input id="fAuto" type="checkbox" checked /> Aktifkan <strong>Auto-Approve</strong></label>
+        <label class="check-row"><input id="fReview" type="checkbox" checked /> Aktifkan <strong>Auto-Tinjau (2 langkah)</strong></label>
+        <div class="modal-foot">
+          <button type="button" class="btn secondary" id="accCancel">Batal</button>
+          <button type="submit" class="btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

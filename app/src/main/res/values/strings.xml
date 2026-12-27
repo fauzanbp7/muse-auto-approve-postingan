@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Muse Auto Approve Postingan</string>
+    <string name="toolbar_home">Beranda</string>
+    <string name="toolbar_dom">DOM</string>
+    <string name="toolbar_sleep">Tidur</string>
+    <string name="toolbar_auto">Auto</string>
+    <string name="popup_title">Login / Pop-up</string>
+    <string name="popup_close">Tutup</string>
+    <string name="notif_channel_service">Muse Auto Approve Postingan</string>
+    <string name="notif_channel_service_desc">Menjaga pemindaian Auto-Tinjau tetap berjalan di latar belakang</string>
+    <string name="notif_channel_decisions">Keputusan Manual</string>
+    <string name="notif_channel_decisions_desc">Peringatan untuk kartu yang diblokir keamanan atau butuh klik manual</string>
+</resources>

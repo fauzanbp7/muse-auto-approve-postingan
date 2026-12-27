@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="muse_bg">#0B1220</color>
+    <color name="muse_surface">#111A2E</color>
+    <color name="muse_card">#15213A</color>
+    <color name="muse_border">#233352</color>
+    <color name="muse_text">#F1F5F9</color>
+    <color name="muse_muted">#94A3B8</color>
+    <color name="muse_accent">#06B6D4</color>
+    <color name="muse_indigo">#6366F1</color>
+    <color name="muse_ok">#10B981</color>
+    <color name="muse_warn">#F59E0B</color>
+    <color name="muse_danger">#EF4444</color>
+</resources>
